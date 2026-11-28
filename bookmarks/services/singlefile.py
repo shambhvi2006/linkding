@@ -5,6 +5,7 @@ import signal
 import subprocess
 
 from django.conf import settings
+from bookmarks import hoist_flags
 
 
 class SingleFileError(Exception):
@@ -25,7 +26,7 @@ def create_snapshot(url: str, filepath: str):
     try:
         # Use start_new_session=True to create a new process group
         process = subprocess.Popen(args, start_new_session=True)
-        process.wait(timeout=settings.LD_SINGLEFILE_TIMEOUT_SEC)
+        process.wait(timeout=hoist_flags.value("ld_singlefile_timeout_sec"))
 
         # check if the file was created
         if not os.path.exists(filepath):
