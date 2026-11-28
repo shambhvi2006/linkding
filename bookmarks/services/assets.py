@@ -17,6 +17,7 @@ from bookmarks.services.website_loader import (
     fake_request_headers,
     is_pdf_content_type,
 )
+from bookmarks import hoist_flags
 
 MAX_ASSET_FILENAME_LENGTH = 192
 
@@ -91,7 +92,7 @@ def _create_html_snapshot(asset: BookmarkAsset):
 
 def _create_pdf_snapshot(asset: BookmarkAsset):
     url = asset.bookmark.url
-    max_size = settings.LD_SNAPSHOT_PDF_MAX_SIZE
+    max_size = hoist_flags.value("ld_snapshot_pdf_max_size")
 
     # Download PDF to temporary file
     temp_filename = _generate_asset_filename(asset, url, "tmp")

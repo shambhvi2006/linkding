@@ -13,6 +13,7 @@ from waybackpy.exceptions import TooManyRequestsError, WaybackError
 from bookmarks.models import Bookmark, BookmarkAsset, UserProfile
 from bookmarks.services import assets, favicon_loader, preview_image_loader
 from bookmarks.services.website_loader import DEFAULT_USER_AGENT, load_website_metadata
+from bookmarks import hoist_flags
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ def task(retries=5, retry_delay=15, retry_backoff=4):
 
 
 def is_web_archive_integration_active(user: User) -> bool:
-    background_tasks_enabled = not settings.LD_DISABLE_BACKGROUND_TASKS
+    background_tasks_enabled = not hoist_flags.is_enabled("ld_disable_background_tasks")
     web_archive_integration_enabled = (
         user.profile.web_archive_integration
         == UserProfile.WEB_ARCHIVE_INTEGRATION_ENABLED
@@ -107,14 +108,14 @@ def _schedule_bookmarks_without_snapshots_task(user_id: int):
 
 
 def is_favicon_feature_active(user: User) -> bool:
-    background_tasks_enabled = not settings.LD_DISABLE_BACKGROUND_TASKS
+    background_tasks_enabled = not hoist_flags.is_enabled("ld_disable_background_tasks")
 
     return background_tasks_enabled and user.profile.enable_favicons
 
 
 def is_preview_feature_active(user: User) -> bool:
     return (
-        user.profile.enable_preview_images and not settings.LD_DISABLE_BACKGROUND_TASKS
+        user.profile.enable_preview_images and not hoist_flags.is_enabled("ld_disable_background_tasks")
     )
 
 
@@ -159,7 +160,7 @@ def _schedule_bookmarks_without_favicons_task(user_id: int):
 
 
 def schedule_refresh_favicons(user: User):
-    if is_favicon_feature_active(user) and settings.LD_ENABLE_REFRESH_FAVICONS:
+    if is_favicon_feature_active(user) and hoist_flags.is_enabled("ld_enable_refresh_favicons"):
         _schedule_refresh_favicons_task(user.id)
 
 
@@ -219,7 +220,7 @@ def _schedule_bookmarks_without_previews_task(user_id: int):
 
 
 def refresh_metadata(bookmark: Bookmark):
-    if not settings.LD_DISABLE_BACKGROUND_TASKS:
+    if not hoist_flags.is_enabled("ld_disable_background_tasks"):
         _refresh_metadata_task(bookmark.id)
 
 
@@ -244,7 +245,7 @@ def _refresh_metadata_task(bookmark_id: int):
 
 
 def is_html_snapshot_feature_active() -> bool:
-    return settings.LD_ENABLE_SNAPSHOTS and not settings.LD_DISABLE_BACKGROUND_TASKS
+    return hoist_flags.is_enabled("ld_enable_snapshots") and not hoist_flags.is_enabled("ld_disable_background_tasks")
 
 
 def create_html_snapshot(bookmark: Bookmark):

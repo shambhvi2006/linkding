@@ -37,6 +37,7 @@ from bookmarks.services.bookmarks import (
 from bookmarks.type_defs import HttpRequest
 from bookmarks.utils import get_safe_return_url
 from bookmarks.views import access, contexts, turbo
+from bookmarks import hoist_flags
 
 
 @login_required
@@ -285,7 +286,7 @@ def create_html_snapshot(request: HttpRequest, bookmark_id: int | str):
 
 
 def upload_asset(request: HttpRequest, bookmark_id: int | str):
-    if settings.LD_DISABLE_ASSET_UPLOAD:
+    if hoist_flags.is_enabled("ld_disable_asset_upload"):
         return HttpResponseForbidden("Asset upload is disabled")
 
     bookmark = access.bookmark_write(request, bookmark_id)

@@ -27,6 +27,7 @@ from bookmarks.models import (
 from bookmarks.services import assets, auto_tagging, bookmarks, bundles, website_loader
 from bookmarks.type_defs import HttpRequest
 from bookmarks.views import access
+from bookmarks import hoist_flags
 
 logger = logging.getLogger(__name__)
 
@@ -135,7 +136,7 @@ class BookmarkViewSet(
 
     @action(methods=["post"], detail=False)
     def singlefile(self, request: HttpRequest):
-        if settings.LD_DISABLE_ASSET_UPLOAD:
+        if hoist_flags.is_enabled("ld_disable_asset_upload"):
             return Response(
                 {"error": "Asset upload is disabled."},
                 status=status.HTTP_403_FORBIDDEN,
@@ -206,7 +207,7 @@ class BookmarkAssetViewSet(
 
     @action(methods=["post"], detail=False)
     def upload(self, request: HttpRequest, bookmark_id):
-        if settings.LD_DISABLE_ASSET_UPLOAD:
+        if hoist_flags.is_enabled("ld_disable_asset_upload"):
             return Response(
                 {"error": "Asset upload is disabled."},
                 status=status.HTTP_403_FORBIDDEN,

@@ -27,6 +27,7 @@ from bookmarks.services.search_query_parser import (
 from bookmarks.services.wayback import generate_fallback_webarchive_url
 from bookmarks.type_defs import HttpRequest
 from bookmarks.views import access
+from bookmarks import hoist_flags
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff]+")
 
@@ -238,7 +239,7 @@ class BookmarkListContext:
         self.show_notes = user_profile.permanent_notes
         self.collapse_side_panel = user_profile.collapse_side_panel
         self.is_preview = False
-        self.snapshot_feature_enabled = settings.LD_ENABLE_SNAPSHOTS
+        self.snapshot_feature_enabled = hoist_flags.is_enabled("ld_enable_snapshots")
 
     @staticmethod
     def generate_return_url(search: BookmarkSearch, base_url: str, page: int = None):
@@ -587,8 +588,8 @@ class BookmarkDetailsContext:
         self.sharing_enabled = user_profile.enable_sharing
         self.preview_image_enabled = user_profile.enable_preview_images
         self.show_link_icons = user_profile.enable_favicons and bookmark.favicon_file
-        self.snapshots_enabled = settings.LD_ENABLE_SNAPSHOTS
-        self.uploads_enabled = not settings.LD_DISABLE_ASSET_UPLOAD
+        self.snapshots_enabled = hoist_flags.is_enabled("ld_enable_snapshots")
+        self.uploads_enabled = not hoist_flags.is_enabled("ld_disable_asset_upload")
 
         self.web_archive_snapshot_url = bookmark.web_archive_snapshot_url
         if not self.web_archive_snapshot_url:

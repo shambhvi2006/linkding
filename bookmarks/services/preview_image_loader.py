@@ -7,6 +7,7 @@ from pathlib import Path
 from django.conf import settings
 
 from bookmarks.services import http_client, website_loader
+from bookmarks import hoist_flags
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +53,7 @@ def load_preview_image(url: str) -> str | None:
             return None
 
         content_length = int(response.headers["Content-Length"])
-        if content_length > settings.LD_PREVIEW_MAX_SIZE:
+        if content_length > hoist_flags.value("ld_preview_max_size"):
             logger.debug(
                 f"Content-Length exceeds LD_PREVIEW_MAX_SIZE: {image_url} length={content_length}"
             )

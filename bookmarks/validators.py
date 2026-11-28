@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.core import validators
+from bookmarks import hoist_flags
 
 
 class BookmarkURLValidator(validators.URLValidator):
@@ -9,7 +10,7 @@ class BookmarkURLValidator(validators.URLValidator):
     """
 
     def __call__(self, value):
-        if settings.LD_DISABLE_URL_VALIDATION:
+        if hoist_flags.is_enabled("ld_disable_url_validation"):
             return
 
         super().__call__(value)

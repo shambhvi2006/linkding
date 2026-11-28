@@ -17,6 +17,7 @@ from bookmarks.views.health import health as health_view
 from bookmarks.views.manifest import manifest as manifest_view
 from bookmarks.views.opensearch import opensearch as opensearch_view
 from bookmarks.views.root import root as root_view
+from bookmarks import hoist_flags
 
 urlpatterns = [
     # Root view handling redirection based on user authentication
@@ -150,7 +151,7 @@ urlpatterns += [
 urlpatterns.append(path("admin/", linkding_admin_site.urls))
 
 # OIDC
-if settings.LD_ENABLE_OIDC:
+if hoist_flags.is_enabled("ld_enable_oidc"):
     urlpatterns.append(path("oidc/", include("mozilla_django_oidc.urls")))
 
 # Debug toolbar
